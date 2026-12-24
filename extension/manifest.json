@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Gemini 自动允许",
+  "version": "3.1.0",
+  "description": "只在你指定并开启的 Gemini 对话里，遇到确认框时自动点击「允许」；到点自动停止，额度达到上限立即停手。",
+  "permissions": ["storage", "scripting", "alarms", "tabs"],
+  "host_permissions": ["https://gemini.google.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://gemini.google.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Gemini 自动允许",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_ui": {
+    "page": "status.html",
+    "open_in_tab": true
+  }
+}

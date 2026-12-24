@@ -1,0 +1,15 @@
+# Local-only legacy files (old Windows UIAutomation version and personal notes)
+GeminiAutoAllow.exe
+Program.cs
+*.bat
+auto-allow.log
+watch-list.txt
+使用说明.md
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+node_modules/

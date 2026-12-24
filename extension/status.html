@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini 自动允许</title>
+<link rel="stylesheet" href="status.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.5 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.4 1.4"/><path d="M13.5 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.4-1.4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.4 4.4L19 7.3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2l7 2.8v5.4c0 4.4-2.8 7.6-7 9.4-4.2-1.8-7-5-7-9.4V6z"/><path d="M9 12l2.1 2.1L15.2 10"/></symbol>
+  <symbol id="i-click" viewBox="0 0 24 24"><path d="M9 11.5l2.2 7.8 1.9-3.1 3.6-1.3z"/><path d="M11 3.5v2M5.5 6l1.4 1.4M17 6l-1.4 1.4M3.5 11H5.5M18.5 11h2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.5V12l3.1 1.9"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.2" r="7.3"/><path d="M12 9.5v3.9l2.6 1.6M9.5 3.6h5M12 3.6v2.3"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 3.5L5.8 13h5.2l-.9 7.5L18.2 11h-5.3z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6l10 6.4-10 6.4z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.2l8.7 15H3.3z"/><path d="M12 10v4M12 16.7v.2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.7 5.3 5.3 1.7-5.3 1.7L12 17.5l-1.7-5.3L5 10.5l5.3-1.7z"/><path d="M18.3 16.2l.6 1.8 1.8.6-1.8.6-.6 1.8-.6-1.8-1.8-.6 1.8-.6z"/></symbol>
+</svg>
+
+<main class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><img src="icons/icon128.png" alt=""></div>
+      <div class="brand-text">
+        <h1>Gemini 自动允许</h1>
+        <p>只在你指定的对话里，替你稳稳点下「允许」</p>
+      </div>
+    </div>
+    <div class="status-pill" id="statusPill" data-state="idle">
+      <span class="dot"></span><span id="statusPillText">正在读取</span>
+    </div>
+  </header>
+
+  <section class="hero card" id="hero" data-state="idle">
+    <div class="hero-top">
+      <div class="ring-box">
+        <div class="ring" id="ring" aria-live="off">
+          <div class="ring-core">
+            <span class="ring-value" id="ringValue">—</span>
+            <span class="ring-label" id="ringLabel">读取中</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-copy">
+        <div class="eyebrow" id="heroEyebrow">当前状态</div>
+        <h2 id="heroTitle">正在读取设置…</h2>
+        <p id="heroSub">请稍候，马上就好。</p>
+        <div class="hero-actions">
+          <button type="button" id="actionBtn" class="btn primary" disabled>开始监控</button>
+          <span class="action-hint" id="actionHint"></span>
+        </div>
+      </div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><span class="metric-label">监控中的对话</span><strong id="metricWatch">0</strong></div>
+      <div class="metric"><span class="metric-label">本轮已点击</span><strong id="metricClicks">0</strong></div>
+      <div class="metric"><span class="metric-label">上次点击</span><strong id="metricLastClick">—</strong></div>
+      <div class="metric"><span class="metric-label">时间安排</span><strong id="metricSchedule">—</strong></div>
+    </div>
+  </section>
+
+  <div class="two-col">
+    <section class="card panel" id="watchPanel">
+      <div class="panel-head">
+        <div>
+          <h3>监控的对话</h3>
+          <p>只在这些对话里生效，其他 Gemini 对话完全不受影响</p>
+        </div>
+        <span class="count-badge" id="watchCountBadge">0 个</span>
+      </div>
+      <div class="add-row">
+        <div class="input-wrap">
+          <svg class="ico"><use href="#i-link"></use></svg>
+          <input id="watchInput" type="text" autocomplete="off" spellcheck="false" placeholder="粘贴 Gemini 对话链接">
+        </div>
+        <button type="button" class="btn secondary" id="addBtn">添加</button>
+      </div>
+      <div class="inline-tip" id="watchInputTip" hidden></div>
+      <div class="watch-list" id="watchList"></div>
+      <div class="suggest" id="openSuggest" hidden>
+        <div class="suggest-title">已打开、还没加入的对话</div>
+        <div class="suggest-list" id="openSuggestList"></div>
+      </div>
+    </section>
+
+    <section class="card panel" id="timePanel">
+      <div class="panel-head">
+        <div>
+          <h3>时间安排</h3>
+          <p>到点自动开始、到点自动停止，不用一直守着</p>
+        </div>
+        <span class="mini-badge" id="timeLockBadge" hidden>本轮进行中</span>
+      </div>
+      <div class="field">
+        <label class="field-label">什么时候开始</label>
+        <div class="segmented" id="modeSeg">
+          <button type="button" class="seg" data-mode="now"><svg class="ico"><use href="#i-bolt"></use></svg>立即开始</button>
+          <button type="button" class="seg" data-mode="scheduled"><svg class="ico"><use href="#i-clock"></use></svg>定时开始</button>
+        </div>
+        <div class="scheduled-wrap" id="scheduledWrap" hidden>
+          <input type="datetime-local" id="startAtInput">
+          <span class="hint">按电脑本地时间</span>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">持续多久</label>
+        <div class="chips" id="durationChips">
+          <button type="button" class="chip" data-min="30">30 分钟</button>
+          <button type="button" class="chip" data-min="60">1 小时</button>
+          <button type="button" class="chip" data-min="120">2 小时</button>
+          <button type="button" class="chip" data-min="180">3 小时</button>
+          <button type="button" class="chip" data-min="360">6 小时</button>
+          <button type="button" class="chip" data-min="720">12 小时</button>
+          <button type="button" class="chip" data-min="custom">自定义</button>
+        </div>
+        <div class="custom-wrap" id="customWrap" hidden>
+          <input type="number" id="customMin" min="1" max="1440" step="1" inputmode="numeric" value="180">
+          <span>分钟</span>
+          <span class="hint">最多 24 小时</span>
+        </div>
+      </div>
+      <div class="time-summary" id="timeSummary">
+        <svg class="ico"><use href="#i-clock"></use></svg>
+        <span id="timeSummaryText">立即开始，持续 3 小时</span>
+      </div>
+      <div class="lock-note" id="timeLockNote" hidden>本轮监控正在进行，停止后可以修改时间安排。</div>
+    </section>
+  </div>
+
+  <section class="card panel rules">
+    <div class="rule">
+      <div class="rule-icon"><svg class="ico"><use href="#i-shield"></use></svg></div>
+      <div><strong>额度用完，立刻收手</strong><p>检测到额度达到上限就自动停止，不会继续消耗，也不会驱动降级模型。</p></div>
+    </div>
+    <div class="rule">
+      <div class="rule-icon"><svg class="ico"><use href="#i-click"></use></svg></div>
+      <div><strong>只点确认框里的「允许」</strong><p>按确认框本身来识别，不靠提示语；按钮藏在页面很下面也能找到。</p></div>
+    </div>
+    <div class="rule">
+      <div class="rule-icon"><svg class="ico"><use href="#i-timer"></use></svg></div>
+      <div><strong>到点自动停下</strong><p>到了设定时间自动结束，后台不会一直空转。</p></div>
+    </div>
+  </section>
+
+  <section class="card panel logs" id="logPanel">
+    <div class="panel-head">
+      <div>
+        <h3>最近动态</h3>
+        <p>点击、启停和异常都会记在这里</p>
+      </div>
+      <button type="button" class="link-btn" id="clearLogsBtn">清空记录</button>
+    </div>
+    <div class="log-list" id="logList"></div>
+  </section>
+
+  <footer class="footer-note"><span class="footer-dot"></span>只有你点「开始监控」时才会工作 · 修改监控列表会立即生效</footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="status.js"></script>
+</body>
+</html>
