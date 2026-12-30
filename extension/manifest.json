@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Gemini 自动允许",
-  "version": "3.1.0",
-  "description": "只在你指定并开启的 Gemini 对话里，遇到确认框时自动点击「允许」；到点自动停止，额度达到上限立即停手。",
+  "version": "3.2.0",
+  "description": "只在你指定并开启的 Gemini 对话里，遇到确认框时自动点击最后一个允许选项；到点自动停止，额度达到上限立即停手。",
   "permissions": ["storage", "scripting", "alarms", "tabs"],
   "host_permissions": ["https://gemini.google.com/*"],
   "background": {

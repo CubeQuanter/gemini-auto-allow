@@ -1,4 +1,4 @@
-// Gemini 自动允许 · 后台中枢（v3.0）
+// Gemini 自动允许 · 后台中枢（v3.2）
 // 负责：初始化与迁移、定时闹钟、日志与心跳集中写入、图标状态、控制台打开。
 
 const CONFIG_KEY = "gaaConfig";
@@ -125,7 +125,7 @@ async function updateBadge() {
       } else {
         text = "开";
         color = "#169c6b";
-        title = "正在监控，遇到确认会自动点「允许」";
+        title = "正在监控，遇到确认会自动点最后一个允许选项";
       }
     }
     await chrome.action.setBadgeBackgroundColor({ color });

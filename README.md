@@ -11,7 +11,10 @@
 ## 功能特性
 
 - **只盯白名单对话**：按对话地址（`/app/<id>`）匹配，其他 Gemini 对话完全不碰。
-- **按结构识别确认框**：确认卡片里必须同时存在可用的「不允许」和「允许」才会点击；不依赖某一句固定的提示语。
+- **按结构识别确认框**：确认卡片里必须同时存在可用的「不允许 / 取消」和「允许 / 继续」才会点击；不依赖某一句固定的提示语。
+- **多个允许选项时点最后一个**：支持 Google Drive、Google Docs 等权限卡片里的 `Don't allow / Allow once / Allow for this chat`，自动选择最后一个允许选项（如「Allow for this chat」「在此对话中允许」）。
+- **兼容多种结构与文案**：支持原生 `button`、`role="button"`、`gem-button`、Material 的 `mat-button` 等组件；兼容中英文常见允许文案（如「允许一次」「始终允许」「在此对话中允许」「Allow once」「Allow for this conversation」「Always allow」等），只有明确确认语气的 `Cancel / Continue` 才会按确认框处理。
+- **同一张卡片不降级**：如果最后一个选项暂时禁用、隐藏或消失，不会退而点击更弱的「Allow once」；同时忽略响应式布局里隐藏的重复按钮。
 - **离屏按钮也能点**：确认框里的代码块很长、把按钮推到页面下方几千像素，也能找到并点击，不需要滚动页面。
 - **后台标签页有效**：不抢焦点、不切标签页，你在别的窗口做事时也能自动处理。
 - **额度上限保护**：只认页面上当前显示的额度提示（如「已达到上限 · 额度将于…重置」），忽略聊天记录、侧栏和输入框里的相同文字。检测到后整轮监控立即停止并记入动态，避免继续消耗或降级。
@@ -58,8 +61,9 @@
 
 1. 当前标签页在 `https://gemini.google.com/*`，且地址匹配监控名单里的对话；
 2. 当前时间位于启用的监控时段内，且没有因为额度上限被停止；
-3. 页面上存在启用的「允许」按钮，并且它所在的确认卡片里同时存在可用的「不允许」按钮；
-4. 优先认 Gemini 的确认卡片结构（如 `remy-confirmation-card-v2`）；页面改版时退回按容器上下文识别。
+3. 页面上存在启用的「允许 / 确认」按钮，并且它所在的确认卡片里同时存在可用的「不允许 / 取消」按钮；
+4. 优先认 Gemini 的确认卡片结构（如 `remy-confirmation-card-v2`、`action-card`、`role="dialog"`）；页面改版时逐层向上找包含提示语的卡片容器；
+5. 同一张卡片里出现多个允许选项时，只选最后一个；对通用 `Continue / Proceed` 文案，要求卡片里有明确确认语气（如 `Are you sure`、`Continue?`）才处理。
 
 额度检测同样只匹配页面上**当前可见**的提示元素，并排除聊天记录、侧栏、输入框等区域，避免把历史对话里出现的文字当成额度提示。
 
@@ -126,6 +130,8 @@ Highlights:
 
 - Per-conversation allowlist, matched by `/app/<id>` URL.
 - Structural confirmation-card detection (requires both an enabled Allow and Deny button) instead of fragile prompt-text matching.
+- Multi-option permission cards (e.g. Google Drive / Docs: `Don't allow / Allow once / Allow for this chat`) — picks the **last** allow option and never falls back to a weaker one.
+- Handles multi-word labels, Chinese/English variants, `button` / `role="button"` / `gem-button` / `mat-button` elements, and generic `Cancel / Continue` confirmations when the prompt is explicit.
 - Works with off-screen buttons, background tabs, and Gemini's single-page conversation switching.
 - Stops the whole run as soon as a real quota-limit notice appears on the page.
 - Scheduling, countdown, click counter, and an activity log in a local dashboard.

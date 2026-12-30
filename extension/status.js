@@ -1,4 +1,4 @@
-// Gemini 自动允许 · 控制台交互（v3.0）
+// Gemini 自动允许 · 控制台交互（v3.2）
 (() => {
   "use strict";
 
@@ -347,7 +347,7 @@
       p = Math.max(0, Math.min(100, remain / total * 100));
       eyebrow = "正在守护";
       title = `正在监控 ${watchCount} 个对话`;
-      sub = `确认框一出现就点「允许」，到 ${fmtWhen(cfg.until)} 自动停止。`;
+      sub = `确认框一出现就点最后一个允许选项，到 ${fmtWhen(cfg.until)} 自动停止。`;
       rVal = fmtCountdown(remain);
       rLab = "剩余";
       pill = "监控中";
